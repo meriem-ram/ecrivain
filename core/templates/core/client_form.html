@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block wrapclass %}narrow{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'core:client_list' %}">الزبائن</a> › {{ title }}</div>
+<div class="page-head"><h1>{{ title }}</h1></div>
+<form method="post" class="card">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <h2>الهوية</h2>
+  <div class="grid">
+    {% for f in form %}{% if f.name in "last_name first_name father_name mother_name gender spouse_name birth_date birth_place" %}
+      <div><label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="req">*</span>{% endif %}</label>{{ f }}{% if f.help_text %}<div class="help">{{ f.help_text }}</div>{% endif %}{{ f.errors }}</div>
+    {% endif %}{% endfor %}
+  </div>
+  <h2 style="margin-top:18px">العنوان والاتصال</h2>
+  <div class="grid grid-3">
+    {% for f in form %}{% if f.name in "address commune wilaya phone id_number id_issued" %}
+      <div><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<div class="help">{{ f.help_text }}</div>{% endif %}{{ f.errors }}</div>
+    {% endif %}{% endfor %}
+  </div>
+  <div style="margin-top:14px"><label>{{ form.notes.label }}</label>{{ form.notes }}</div>
+  <div class="actions" style="margin-top:18px">
+    <button class="btn btn-primary btn-lg">حفظ{% if request.GET.next == 'case' %} والانتقال إلى القضية{% endif %}</button>
+    {% if client %}<a class="btn" href="{% url 'core:client_detail' client.id %}">إلغاء</a>{% else %}<a class="btn" href="{% url 'core:dashboard' %}">إلغاء</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

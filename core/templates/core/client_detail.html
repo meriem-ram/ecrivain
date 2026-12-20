@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% block title %}{{ client.full_name }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'core:client_list' %}">الزبائن</a> › {{ client.full_name }}</div>
+<div class="page-head">
+  <h1>{{ client.full_name_with_father }}</h1>
+  <span class="badge gray">{{ client.get_gender_display }}</span>
+  <div class="spacer"></div>
+  <a class="btn" href="{% url 'core:client_edit' client.id %}">تعديل البيانات</a>
+  <a class="btn btn-primary" href="{% url 'core:case_create' client.id %}">＋ قضية جديدة</a>
+</div>
+<div class="grid">
+  <div class="card">
+    <h2>بطاقة الزبون</h2>
+    <table class="list">
+      <tr><th>الميلاد</th><td>{{ client.birth_date|default:"—" }} {{ client.birth_place }}</td></tr>
+      <tr><th>الأم</th><td>{{ client.mother_name|default:"—" }}</td></tr>
+      <tr><th>العنوان</th><td>{{ client.full_address|default:"—" }}</td></tr>
+      <tr><th>الهاتف</th><td>{{ client.phone|default:"—" }}</td></tr>
+      <tr><th>بطاقة التعريف</th><td>{{ client.id_number|default:"—" }} {{ client.id_issued }}</td></tr>
+      {% if client.notes %}<tr><th>ملاحظات</th><td>{{ client.notes|linebreaksbr }}</td></tr>{% endif %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>القضايا ({{ cases|length }})</h2>
+    {% for case in cases %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+        <a href="{% url 'core:case_detail' case.id %}"><b>{{ case.title }}</b></a>
+        <span class="badge gray">{{ case.get_category_display }}</span>
+        <span class="badge {% if case.status == 'closed' %}gray{% endif %}">{{ case.get_status_display }}</span>
+        <div class="muted" style="font-size:14px">{{ case.documents.count }} وثيقة · آخر تحديث {{ case.updated_at|date:"d/m/Y" }}</div>
+        <div class="actions" style="margin-top:6px"><a class="btn btn-sm btn-primary" href="{% url 'core:doc_choose' case.id %}">＋ وثيقة جديدة في هذه القضية</a></div>
+      </div>
+    {% empty %}
+      <p class="muted">لا توجد قضايا. <a href="{% url 'core:case_create' client.id %}">أنشئ القضية الأولى</a>.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

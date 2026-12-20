@@ -1,0 +1,46 @@
+{% extends "core/base.html" %}
+{% block title %}{{ case.title }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'core:client_list' %}">الزبائن</a> › <a href="{% url 'core:client_detail' case.client.id %}">{{ case.client.full_name }}</a> › {{ case.title }}</div>
+<div class="page-head">
+  <h1>{{ case.title }}</h1>
+  <span class="badge gray">{{ case.get_category_display }}</span>
+  <span class="badge">{{ case.get_status_display }}</span>
+  <div class="spacer"></div>
+  <a class="btn" href="{% url 'core:case_edit' case.id %}">تعديل القضية والخصوم</a>
+  <a class="btn btn-primary btn-lg" href="{% url 'core:doc_choose' case.id %}">＋ وثيقة جديدة</a>
+</div>
+<div class="grid">
+  <div class="card">
+    <h2>الأطراف</h2>
+    <p><b>الزبون:</b> {{ case.client.full_name_with_father }} — <span class="muted">{{ case.client.full_address }}</span></p>
+    <p><b>الخصوم:</b>
+      {% for o in case.opponents %}<span class="badge gray">{{ o.name }}{% if o.father %} ابن {{ o.father }}{% endif %}</span> {% empty %}<span class="muted">لم يُسجل خصوم بعد</span>{% endfor %}
+    </p>
+    {% if case.court %}<p><b>المحكمة:</b> {{ case.court }} {% if case.case_number %}— رقم {{ case.case_number }}{% endif %}</p>{% endif %}
+    {% if case.facts_summary %}<p><b>ملخص الوقائع:</b><br>{{ case.facts_summary|linebreaksbr }}</p>{% endif %}
+    {% if case.notes %}<p><b>متابعة:</b><br>{{ case.notes|linebreaksbr }}</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>وثائق القضية ({{ documents|length }})</h2>
+    {% for d in documents %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <a href="{% url 'core:doc_preview' d.id %}"><b>{{ d.title }}</b></a>
+          <span class="badge {{ d.status }}">{{ d.get_status_display }}</span>
+          <span class="muted" style="font-size:13px">{{ d.doc_date }}</span>
+        </div>
+        <div class="actions" style="margin-top:6px">
+          {% if d.file %}<a class="btn btn-sm btn-primary" href="{% url 'core:doc_download' d.id %}">⬇ تحميل Word</a>{% endif %}
+          <a class="btn btn-sm" href="{% url 'core:doc_preview' d.id %}">معاينة وتعديل النص</a>
+          <a class="btn btn-sm" href="{% url 'core:doc_edit' d.id %}">تعديل البيانات</a>
+          <a class="btn btn-sm" href="{% url 'core:doc_duplicate' d.id %}" title="لتحرير رد لاحق أو نسخة معدلة">نسخة جديدة منها</a>
+          <form method="post" action="{% url 'core:doc_delete' d.id %}" onsubmit="return confirm('حذف هذه الوثيقة نهائيا؟')" style="display:inline">{% csrf_token %}<button class="btn btn-sm btn-danger">حذف</button></form>
+        </div>
+      </div>
+    {% empty %}
+      <p class="muted">لا توجد وثائق بعد.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}اختيار نوع الوثيقة{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'core:client_detail' case.client.id %}">{{ case.client.full_name }}</a> › <a href="{% url 'core:case_detail' case.id %}">{{ case.title }}</a> › وثيقة جديدة</div>
+<div class="page-head"><h1>ما نوع الوثيقة؟</h1><div class="spacer"></div><span class="muted">القضية: {{ case.title }}</span></div>
+{% for group, items in groups %}
+  <div class="group-title">{{ group }}</div>
+  <div class="type-grid">
+    {% for dt in items %}
+      <a class="type-card" href="{% url 'core:doc_create' case.id dt.key %}"><b>{{ dt.title }}</b><span>{{ dt.description }}</span></a>
+    {% endfor %}
+  </div>
+{% endfor %}
+{% endblock %}

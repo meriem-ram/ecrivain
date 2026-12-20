@@ -1,0 +1,63 @@
+{% extends "core/base.html" %}
+{% block title %}الرئيسية{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>مرحبا{% if office and office.writer_name %}، {{ office.writer_name }}{% endif %}</h1>
+  <div class="spacer"></div>
+  <a class="btn btn-primary btn-lg" href="{% url 'core:client_create' %}?next=case">＋ زبون جديد وقضية جديدة</a>
+</div>
+
+<div class="grid grid-3">
+  <div class="card stat"><b>{{ clients_count }}</b><span>زبون</span></div>
+  <div class="card stat"><b>{{ cases_open }}</b><span>قضية مفتوحة</span></div>
+  <div class="card stat"><b>{{ docs_count }}</b><span>وثيقة محررة</span></div>
+</div>
+
+<div class="card">
+  <h2>ابحث عن زبون</h2>
+  <form method="get" class="actions">
+    <input type="text" name="q" value="{{ q }}" placeholder="اللقب أو الاسم أو رقم الهاتف..." style="max-width:420px" autofocus>
+    <button class="btn">بحث</button>
+    {% if q %}<a class="btn" href="{% url 'core:dashboard' %}">مسح</a>{% endif %}
+  </form>
+  {% if clients %}
+  <table class="list" style="margin-top:12px">
+    <thead><tr><th>الزبون</th><th>العنوان</th><th>الهاتف</th><th>القضايا</th><th></th></tr></thead>
+    <tbody>
+    {% for c in clients %}
+      <tr>
+        <td><a href="{% url 'core:client_detail' c.id %}"><b>{{ c.full_name_with_father }}</b></a></td>
+        <td class="muted">{{ c.full_address }}</td>
+        <td>{{ c.phone }}</td>
+        <td>{{ c.cases.count }}</td>
+        <td><a class="btn btn-sm" href="{% url 'core:case_create' c.id %}">+ قضية</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% elif q %}
+    <p class="muted">لا نتائج. <a href="{% url 'core:client_create' %}">أضف زبونا جديدا</a>.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>آخر الوثائق</h2>
+  {% if recent_docs %}
+  <table class="list">
+    <thead><tr><th>الوثيقة</th><th>الزبون</th><th>القضية</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>
+    {% for d in recent_docs %}
+      <tr>
+        <td><a href="{% url 'core:doc_preview' d.id %}">{{ d.title }}</a></td>
+        <td>{{ d.case.client.full_name }}</td>
+        <td class="muted">{{ d.case.title }}</td>
+        <td>{{ d.doc_date }}</td>
+        <td><span class="badge {{ d.status }}">{{ d.get_status_display }}</span></td>
+        <td>{% if d.file %}<a class="btn btn-sm" href="{% url 'core:doc_download' d.id %}">⬇ Word</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">لم تُحرَّر أي وثيقة بعد. ابدأ بإضافة زبون ثم قضية ثم وثيقة.</p>{% endif %}
+</div>
+{% endblock %}

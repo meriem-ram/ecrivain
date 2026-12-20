@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+{% block title %}تم التوليد{% endblock %}
+{% block wrapclass %}narrow{% endblock %}
+{% block content %}
+<div class="card done">
+  <div class="icon">✔</div>
+  <h1>جاهزة للطباعة</h1>
+  <p class="muted">{{ doc.title }} — {{ doc.case.client.full_name }} — {{ doc.doc_date }}</p>
+  <div class="actions" style="justify-content:center;margin-top:18px">
+    <a class="btn btn-primary btn-lg" href="{% url 'core:doc_download' doc.id %}">⬇ تحميل ملف Word</a>
+    <a class="btn btn-lg" href="{% url 'core:doc_preview' doc.id %}">تعديل النص مجددا</a>
+  </div>
+  <p class="muted" style="margin-top:22px;font-size:14px">افتح الملف في Word، راجعه، واطبعه. أي تعديل لاحق يمكنك إجراؤه هنا ثم إعادة التوليد، أو مباشرة في Word.</p>
+  <div class="actions" style="justify-content:center;margin-top:10px">
+    <a class="btn btn-sm" href="{% url 'core:case_detail' doc.case.id %}">الرجوع إلى القضية</a>
+    <a class="btn btn-sm" href="{% url 'core:doc_choose' doc.case.id %}">وثيقة أخرى في القضية نفسها</a>
+    <a class="btn btn-sm" href="{% url 'core:dashboard' %}">الرئيسية</a>
+  </div>
+</div>
+{% endblock %}

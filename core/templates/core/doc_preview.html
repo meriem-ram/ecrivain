@@ -1,0 +1,95 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}معاينة: {{ doc.title }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'core:client_detail' doc.case.client.id %}">{{ doc.case.client.full_name }}</a> › <a href="{% url 'core:case_detail' doc.case.id %}">{{ doc.case.title }}</a> › معاينة</div>
+<div class="page-head">
+  <h1>{{ doc.title }}</h1>
+  <span class="badge {{ doc.status }}">{{ doc.get_status_display }}</span>
+  {% if from_saved %}<span class="badge gray">نسخة معدّلة يدويا</span>{% endif %}
+  <div class="spacer"></div>
+</div>
+
+<form method="post" id="pvform">{% csrf_token %}
+<input type="hidden" name="blocks_json" id="blocks_json">
+<div class="preview-wrap">
+  <div class="paper" id="paper"></div>
+  <aside class="side">
+    <div class="card">
+      <h3>الخطوة الأخيرة</h3>
+      <p class="muted" style="font-size:14px;margin:0 0 10px">انقر أي فقرة لتعديلها مباشرة. مرّر الفأرة على فقرة لتظهر أزرار النقل والحذف والإضافة.</p>
+      <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" type="submit">✔ تأكيد وتوليد ملف Word</button>
+      <div class="actions" style="margin-top:10px;flex-direction:column;align-items:stretch">
+        <a class="btn" href="{% url 'core:doc_edit' doc.id %}">✎ الرجوع لتعديل المعطيات</a>
+        <button class="btn" type="button" id="regen_btn">↻ إعادة توليد الفقرات من المعطيات</button>
+        {% if doc.file %}<a class="btn" href="{% url 'core:doc_download' doc.id %}">⬇ تحميل آخر ملف Word</a>{% endif %}
+      </div>
+    </div>
+    <div class="card legend">
+      <h3>اختصارات</h3>
+      <ul>
+        <li>↑ ↓ نقل الفقرة</li>
+        <li>✕ حذف الفقرة</li>
+        <li>＋ إضافة فقرة بعدها</li>
+        <li>الفقرات الفارغة لا تُطبع</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+</form>
+<form method="post" action="{% url 'core:doc_regenerate' doc.id %}" id="regen_form">{% csrf_token %}</form>
+<script id="blocks_data" type="application/json">{{ blocks_json|safe }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'core/app.js' %}"></script>
+<script>
+(function () {
+  const blocks = JSON.parse(document.getElementById('blocks_data').textContent);
+  const paper = document.getElementById('paper');
+  const LABEL_STYLES = {court_header: 'رأس الوثيقة', two_cols: 'سطر مزدوج', page_break: '— فاصل صفحة —'};
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function ta(value, cls) { const t = el('textarea'); t.value = value || ''; t.rows = 1; if (cls) t.className = cls; t.setAttribute('data-grow', ''); t.addEventListener('input', () => window.katibGrow(t)); return t; }
+
+  function renderBlock(b) {
+    const wrap = el('div', 'blk s-' + b.style); wrap.dataset.style = b.style;
+    if (b.style === 'page_break') { wrap.textContent = LABEL_STYLES.page_break; }
+    else if (b.style === 'court_header' || b.style === 'two_cols') {
+      wrap.appendChild(ta(b.text, 'right')); wrap.appendChild(ta(b.left, 'left'));
+    } else {
+      if (b.style === 'label_para') { const l = el('input', 'lbl'); l.type = 'text'; l.value = b.label || ''; l.style.cssText = 'border:none;background:transparent;font:inherit;width:auto;max-width:40%;padding:0 4px'; wrap.appendChild(l); }
+      const t = ta(b.text); wrap.appendChild(t);
+      if (b.style === 'party' && b.label) { const l = el('input', 'plabel'); l.type = 'text'; l.value = b.label; l.style.cssText = 'border:none;background:transparent;font:inherit;width:auto;max-width:30%;padding:0 4px;text-align:left'; l.title = 'الصفة (شاكي/مشتكى منه...)'; wrap.appendChild(l); }
+    }
+    const tools = el('div', 'tools');
+    const up = el('button', '', '↑'); up.type = 'button'; up.title = 'أعلى'; up.onclick = () => { const p = wrap.previousElementSibling; if (p) paper.insertBefore(wrap, p); };
+    const dn = el('button', '', '↓'); dn.type = 'button'; dn.title = 'أسفل'; dn.onclick = () => { const n = wrap.nextElementSibling; if (n) paper.insertBefore(n, wrap); };
+    const rm = el('button', '', '✕'); rm.type = 'button'; rm.title = 'حذف'; rm.onclick = () => wrap.remove();
+    tools.append(up, dn, rm); wrap.appendChild(tools);
+    const add = el('button', 'add-after', '＋'); add.type = 'button'; add.title = 'إضافة فقرة بعدها';
+    add.onclick = () => { const nb = renderBlock({style: 'para', text: 'حيث أن ', left: '', label: ''}); wrap.after(nb); nb.querySelector('textarea').focus(); };
+    wrap.appendChild(add);
+    return wrap;
+  }
+
+  blocks.forEach(b => paper.appendChild(renderBlock(b)));
+  requestAnimationFrame(() => paper.querySelectorAll('textarea').forEach(t => window.katibGrow(t)));
+
+  function collect() {
+    const out = [];
+    paper.querySelectorAll('.blk').forEach(w => {
+      const style = w.dataset.style; const tas = w.querySelectorAll('textarea');
+      const b = {style: style, text: '', left: '', label: '', editable: true, meta: {}};
+      if (style === 'page_break') { out.push(b); return; }
+      if (style === 'court_header' || style === 'two_cols') { b.text = tas[0].value; b.left = tas[1].value; }
+      else { b.text = tas[0].value; const l = w.querySelector('.lbl'); if (l) b.label = l.value; const pl = w.querySelector('.plabel'); if (pl) b.label = pl.value; }
+      if (!b.text.trim() && !b.left.trim() && style !== 'two_cols') return; // الفارغ لا يُطبع
+      out.push(b);
+    });
+    return out;
+  }
+  document.getElementById('pvform').addEventListener('submit', function () { document.getElementById('blocks_json').value = JSON.stringify(collect()); });
+  document.getElementById('regen_btn').addEventListener('click', function () { if (confirm('سيتم تجاهل تعديلاتك اليدوية وإعادة بناء النص من المعطيات. متابعة؟')) document.getElementById('regen_form').submit(); });
+})();
+</script>
+{% endblock %}

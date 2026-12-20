@@ -1,0 +1,154 @@
+{% extends "core/base.html" %}
+{% load static katib_tags %}
+{% block title %}{{ dt.title }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'core:client_detail' case.client.id %}">{{ case.client.full_name }}</a> › <a href="{% url 'core:case_detail' case.id %}">{{ case.title }}</a> › {{ family_label }}</div>
+<div class="page-head">
+  <h1>{{ dt.title }}</h1>
+  <span class="badge">{{ family_label }}</span>
+  <div class="spacer"></div>
+  {% if not doc %}<a class="btn" href="{% url 'core:doc_choose' case.id %}">تغيير النوع</a>{% endif %}
+</div>
+<p class="muted" style="margin-top:-10px">{{ dt.description }} — املأ ما تعرفه فقط؛ كل ما تتركه فارغا يُحذف من النص تلقائيا، وستراجع كل الفقرات وتعدلها في الخطوة التالية.</p>
+
+<form method="post" id="docform">{% csrf_token %}
+
+<div class="card">
+  <h2><span class="step">1</span> بيانات عامة</h2>
+  <div class="grid grid-4">
+    <div><label>تاريخ الوثيقة</label><input type="text" name="doc_date" value="{{ data.doc_date }}" placeholder="13/12/2026"></div>
+    <div><label>المدينة (في الترويسة)</label><input type="text" name="city" value="{{ data.city }}"></div>
+    <div><label>المحكمة (بعد كلمة «محكمة»)</label><input type="text" name="court_short" value="{{ data.court_short }}"></div>
+    {% if is_petition %}
+    <div><label>القسم</label>
+      <select name="section">{% for s in sections %}<option value="{{ s }}" {% if data.section == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    </div>
+    <div class="full" style="display:flex;gap:18px;flex-wrap:wrap">
+      <div class="check"><input type="checkbox" name="with_prosecutor" id="with_prosecutor" {% if data.with_prosecutor %}checked{% endif %}><label for="with_prosecutor">بحضور وكيل الجمهورية <span class="sub">(شؤون الأسرة)</span></label></div>
+      <div class="check"><input type="checkbox" name="against_prosecutor" id="against_prosecutor" {% if data.against_prosecutor %}checked{% endif %}><label for="against_prosecutor">ضد وكيل الجمهورية <span class="sub">(لا يوجد خصم: إثبات زواج، تسجيل طلاق...)</span></label></div>
+      <div class="check"><input type="checkbox" name="with_receipt" id="with_receipt" {% if data.with_receipt %}checked{% endif %}><label for="with_receipt">إضافة «وصل تسليم وجرد المستندات» في صفحة أخيرة</label></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="step">2</span> الأطراف</h2>
+  <h3 style="margin:6px 0 8px;font-size:15px">{% if is_complaint %}الشاكي{% elif is_order %}الطالب{% elif is_request or is_declaration %}صاحب الطلب{% else %}المدعي{% endif %} <span class="muted" style="font-weight:400">(نُسخ من بطاقة الزبون؛ عدّل إن لزم أو أضف شخصا ثانيا)</span></h3>
+  <div data-party-list data-prefix="pl" data-min="1">
+    {% for p in data.plaintiffs %}{% include "core/_party_row.html" with prefix="pl" p=p idx=forloop.counter show_more=is_declaration %}{% endfor %}
+  </div>
+  <button type="button" class="btn btn-sm" data-add="pl">＋ إضافة طرف آخر معه</button>
+
+  {% if needs_defendants %}
+  <h3 style="margin:22px 0 8px;font-size:15px">{% if is_complaint %}المشتكى منه{% elif is_order %}المطلوب ضده{% else %}المدعى عليه{% endif %} <span class="muted" style="font-weight:400">(اتركه فارغا إن كانت الدعوى ضد النيابة فقط)</span></h3>
+  <div data-party-list data-prefix="df">
+    {% for p in data.defendants %}{% include "core/_party_row.html" with prefix="df" p=p idx=forloop.counter|add:100 %}{% endfor %}
+  </div>
+  <button type="button" class="btn btn-sm" data-add="df">＋ إضافة خصم</button>
+  {% endif %}
+
+  {% if is_petition %}
+  <h3 style="margin:22px 0 8px;font-size:15px">مُدخل في الخصام <span class="muted" style="font-weight:400">(اختياري: سونلغاز، شركة تأمين، الجزائرية للمياه...)</span></h3>
+  <div data-party-list data-prefix="tp">
+    {% for p in data.third_parties %}{% include "core/_party_row.html" with prefix="tp" p=p idx=forloop.counter|add:200 %}{% endfor %}
+  </div>
+  <button type="button" class="btn btn-sm" data-add="tp">＋ إضافة مُدخل في الخصام</button>
+  {% endif %}
+</div>
+
+{% if dt.fields %}
+<div class="card">
+  <h2><span class="step">3</span> معطيات {% if is_complaint %}الشكوى{% elif is_request %}الطلب{% else %}القضية{% endif %}</h2>
+  <div class="grid">
+    {% for f in dt.fields %}
+      <div class="{% if f.width == 'full' or f.type == 'textarea' %}full{% endif %}" {% if f.show_if %}data-show-if="{{ f.show_if.field }}{% if f.show_if.value %}={{ f.show_if.value }}{% endif %}"{% endif %}>
+        {% if f.type == 'checkbox' %}
+          <div class="check"><input type="checkbox" name="{{ f.name }}" id="f_{{ f.name }}" {% if data|get_item:f.name %}checked{% endif %}><label for="f_{{ f.name }}">{{ f.label }}</label></div>
+        {% else %}
+          <label for="f_{{ f.name }}">{{ f.label }}{% if f.required %} <span class="req">*</span>{% endif %}</label>
+          {% if f.type == 'textarea' %}
+            <textarea name="{{ f.name }}" id="f_{{ f.name }}" rows="3" placeholder="{{ f.placeholder }}" data-grow>{{ data|get_item:f.name }}</textarea>
+          {% elif f.type == 'select' %}
+            <select name="{{ f.name }}" id="f_{{ f.name }}">{% for val, lab in f.options %}<option value="{{ val }}" {% if data|get_item:f.name == val %}selected{% endif %}>{{ lab }}</option>{% endfor %}</select>
+          {% elif f.type == 'money' or f.type == 'number' %}
+            <input type="text" inputmode="numeric" name="{{ f.name }}" id="f_{{ f.name }}" value="{{ data|get_item:f.name }}" placeholder="{{ f.placeholder }}{% if f.type == 'money' %} بالدينار، أرقام فقط{% endif %}">
+          {% else %}
+            <input type="text" name="{{ f.name }}" id="f_{{ f.name }}" value="{{ data|get_item:f.name }}" placeholder="{% if f.type == 'date' %}يوم/شهر/سنة{% else %}{{ f.placeholder }}{% endif %}">
+          {% endif %}
+          {% if f.help %}<div class="help">{{ f.help }}</div>{% endif %}
+        {% endif %}
+      </div>
+    {% endfor %}
+    {% if dt.key == 'complaint_property' %}
+      <div class="check"><input type="checkbox" name="adjacent" id="adjacent" {% if data.adjacent %}checked{% endif %}><label for="adjacent">القطعة بمحاذاة حيازة ومسكن المشتكى منه</label></div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2><span class="step">{% if dt.fields %}4{% else %}3{% endif %}</span> الوقائع</h2>
+  <p class="hint">الفقرات المبنية على المعطيات أعلاه تُولَّد تلقائيا. اختر هنا ما ينطبق من الجمل الجاهزة، ثم أضف ما يميز هذه الحالة بكلماتك.</p>
+
+  {% if dt.sentence_bank %}
+  <h3 style="font-size:15px;margin:6px 0">جمل جاهزة (اختر ما ينطبق)</h3>
+  <div class="grid">
+    {% for s in dt.sentence_bank %}
+      <div class="check"><input type="checkbox" name="bank_selected" value="{{ s.id }}" id="b_{{ s.id }}" {% if data.bank_selected|contains:s.id %}checked{% endif %}><label for="b_{{ s.id }}">{{ s.label }}</label></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if dt.legal %}
+  <h3 style="font-size:15px;margin:16px 0 6px">التكييف القانوني</h3>
+  <div class="grid">
+    {% for s in dt.legal %}
+      <div class="check"><input type="checkbox" name="legal_selected" value="{{ s.id }}" id="l_{{ s.id }}" {% if data.legal_selected|contains:s.id %}checked{% endif %}><label for="l_{{ s.id }}">{{ s.text|strip_vars|truncatechars:160 }}</label></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h3 style="font-size:15px;margin:16px 0 6px">وقائع إضافية خاصة بهذه الحالة</h3>
+  <textarea name="facts_free" rows="5" data-grow placeholder="سطر لكل واقعة. لا حاجة لكتابة «حيث أن» في البداية؛ تُضاف تلقائيا.&#10;مثال: بتاريخ 05/03/2026 حضر المشتكى منه رفقة ابنه وقاما بحصد المحصول الزراعي بالكامل">{{ data.facts_free }}</textarea>
+  <div class="help">كل سطر يصبح فقرة مستقلة تبدأ بـ«حيث أن». الأسطر التي تبدأ بشرطة (-) تبقى كما هي (قائمة).</div>
+
+  {% if ai_enabled %}
+  <div class="ai-box">
+    <b>ترتيب الوقائع آليا (اختياري)</b>
+    <div class="help">الصق سرد الزبون كما حكاه، وسيُقترح ترتيبه في فقرات «حيث أن»؛ راجعها قبل اعتمادها.</div>
+    <textarea id="ai_narrative" rows="3" data-grow style="margin-top:6px"></textarea>
+    <div class="actions" style="margin-top:6px"><button type="button" class="btn btn-sm" id="ai_btn">اقتراح الترتيب</button><span id="ai_status" class="muted"></span></div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="actions sticky-actions">
+  <button class="btn btn-primary btn-lg">معاينة الوثيقة وتعديل النص ←</button>
+  <a class="btn" href="{% url 'core:case_detail' case.id %}">إلغاء</a>
+</div>
+</form>
+
+<template id="tpl-pl">{% include "core/_party_row.html" with prefix="pl" p=None idx="__IDX__" %}</template>
+<template id="tpl-df">{% include "core/_party_row.html" with prefix="df" p=None idx="__IDX__" %}</template>
+<template id="tpl-tp">{% include "core/_party_row.html" with prefix="tp" p=None idx="__IDX__" %}</template>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'core/app.js' %}"></script>
+{% if ai_enabled %}
+<script>
+document.getElementById('ai_btn').addEventListener('click', async function () {
+  const st = document.getElementById('ai_status'); st.textContent = 'جارٍ الترتيب...';
+  const fd = new FormData(); fd.append('narrative', document.getElementById('ai_narrative').value); fd.append('doc_key', '{{ dt.key }}');
+  fd.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+  try {
+    const r = await fetch('{% url "core:ai_suggest" %}', {method: 'POST', body: fd});
+    const j = await r.json();
+    if (j.error) { st.textContent = j.error; return; }
+    const ta = document.querySelector('[name=facts_free]');
+    ta.value = (ta.value ? ta.value + '\n' : '') + j.facts.join('\n'); window.katibGrow(ta); st.textContent = 'أُدرجت ' + j.facts.length + ' فقرة؛ راجعها.';
+  } catch (e) { st.textContent = 'تعذر الاتصال.'; }
+});
+</script>
+{% endif %}
+{% endblock %}

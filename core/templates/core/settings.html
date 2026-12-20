@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block title %}الإعدادات{% endblock %}
+{% block wrapclass %}narrow{% endblock %}
+{% block content %}
+<div class="page-head"><h1>إعدادات المكتب</h1></div>
+<form method="post" class="card">{% csrf_token %}
+  <p class="hint">تُستعمل هذه القيم كافتراضات في كل وثيقة جديدة (المدينة في الترويسة، المحكمة، المجلس، الجهات الإدارية).</p>
+  <div class="grid">
+    {% for f in form %}<div><label>{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+  </div>
+  <div class="actions" style="margin-top:16px"><button class="btn btn-primary">حفظ</button></div>
+</form>
+<div class="card">
+  <h2>الذكاء الاصطناعي (اختياري)</h2>
+  {% if ai_enabled %}
+    <p>مفعّل. يظهر في نموذج الوثيقة زر «اقتراح الترتيب» لتحويل سرد الزبون إلى فقرات.</p>
+  {% else %}
+    <p class="muted">غير مفعّل. البرنامج يعمل كاملا دونه. لتفعيله لاحقا: ضع المفتاح في متغير البيئة <span class="kbd">KATIB_AI_API_KEY</span> وثبّت الحزمة <span class="kbd">pip install anthropic</span> ثم أعد تشغيل البرنامج.</p>
+  {% endif %}
+</div>
+<div class="card">
+  <h2>النسخ الاحتياطي</h2>
+  <p class="muted">كل البيانات في ملف واحد: <span class="kbd">data\katib.sqlite3</span> وملفات Word في <span class="kbd">data\media</span>. انسخ مجلد <span class="kbd">data</span> كاملا إلى قرص خارجي أو سحابة بانتظام.</p>
+</div>
+{% endblock %}

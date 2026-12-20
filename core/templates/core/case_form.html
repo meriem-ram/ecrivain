@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block wrapclass %}narrow{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'core:client_list' %}">الزبائن</a> › <a href="{% url 'core:client_detail' client.id %}">{{ client.full_name }}</a> › {{ title }}</div>
+<div class="page-head"><h1>{{ title }}</h1></div>
+<form method="post">{% csrf_token %}
+  <div class="card">
+    <h2>القضية</h2>
+    <p class="hint">القضية هي الملف الذي تُجمع فيه كل وثائق النزاع الواحد (الشكوى، ثم الرد، ثم العريضة...). الزبون: <b>{{ client.full_name_with_father }}</b></p>
+    <div class="grid">
+      <div class="full"><label>{{ form.title.label }} <span class="req">*</span></label>{{ form.title }}<div class="help">{{ form.title.help_text }}</div>{{ form.title.errors }}</div>
+      <div><label>{{ form.category.label }}</label>{{ form.category }}</div>
+      <div><label>{{ form.status.label }}</label>{{ form.status }}</div>
+      <div><label>{{ form.court.label }}</label>{{ form.court }}</div>
+      <div><label>{{ form.case_number.label }}</label>{{ form.case_number }}</div>
+      <div class="full"><label>{{ form.facts_summary.label }}</label>{{ form.facts_summary }}<div class="help">اكتب هنا ما يحكيه الزبون كما هو؛ سيُقترح عليك في الوقائع عند تحرير الوثيقة.</div></div>
+      <div class="full"><label>{{ form.notes.label }}</label>{{ form.notes }}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>الخصوم (المشتكى منهم / المدعى عليهم)</h2>
+    <p class="hint">يُنسخون تلقائيا إلى كل وثيقة جديدة في هذه القضية. يمكنك تركهم فارغين الآن.</p>
+    <div data-party-list data-prefix="op">
+      {% for p in opponents %}{% include "core/_party_row.html" with prefix="op" p=p idx=forloop.counter %}{% endfor %}
+    </div>
+    <button type="button" class="btn" data-add="op">＋ إضافة خصم</button>
+  </div>
+
+  <div class="actions sticky-actions">
+    <button class="btn btn-primary btn-lg">حفظ {% if not case %}والانتقال لاختيار الوثيقة{% endif %}</button>
+    <a class="btn" href="{% url 'core:client_detail' client.id %}">إلغاء</a>
+  </div>
+</form>
+<template id="tpl-op">{% include "core/_party_row.html" with prefix="op" p=None idx="__IDX__" %}</template>
+{% endblock %}
+{% block scripts %}<script src="{% static 'core/app.js' %}"></script>{% endblock %}

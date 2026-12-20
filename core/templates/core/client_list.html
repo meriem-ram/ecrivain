@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}الزبائن{% endblock %}
+{% block content %}
+<div class="page-head"><h1>الزبائن</h1><div class="spacer"></div><a class="btn btn-primary" href="{% url 'core:client_create' %}">＋ زبون جديد</a></div>
+<div class="card">
+  <form method="get" class="actions" style="margin-bottom:12px"><input type="text" name="q" value="{{ q }}" placeholder="بحث..." style="max-width:380px"><button class="btn">بحث</button></form>
+  <table class="list">
+    <thead><tr><th>الزبون</th><th>الميلاد</th><th>العنوان</th><th>الهاتف</th><th>القضايا</th></tr></thead>
+    <tbody>
+    {% for c in clients %}
+      <tr><td><a href="{% url 'core:client_detail' c.id %}"><b>{{ c.full_name_with_father }}</b></a></td><td class="muted">{{ c.birth_date }} {{ c.birth_place }}</td><td class="muted">{{ c.full_address }}</td><td>{{ c.phone }}</td><td>{{ c.cases.count }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">لا يوجد زبائن بعد.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

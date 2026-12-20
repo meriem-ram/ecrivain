@@ -1,0 +1,29 @@
+{# صف طرف: يُستعمل للخصوم في القضية وللأطراف في الوثيقة. المتغيرات: prefix, p (قاموس أو فارغ), show_more #}
+<div class="party-row {% if p.mother or p.birth_date or p.id_number or show_more %}expanded{% endif %}" data-row>
+  <button type="button" class="btn btn-sm btn-danger rm" data-rm title="حذف">✕</button>
+  <div class="grid grid-4">
+    <div class="full" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <label style="margin:0"><input type="radio" name="{{ prefix }}_type_{{ idx }}" value="person" data-type {% if not p.entity %}checked{% endif %}> شخص</label>
+      <label style="margin:0"><input type="radio" name="{{ prefix }}_type_{{ idx }}" value="entity" data-type {% if p.entity %}checked{% endif %}> شركة / مؤسسة / إدارة</label>
+      <input type="hidden" name="{{ prefix }}_type" value="{% if p.entity %}entity{% else %}person{% endif %}" data-type-hidden>
+    </div>
+    <div class="full" style="grid-column: span 2">
+      <label>الاسم واللقب <span class="req">*</span></label>
+      <input type="text" name="{{ prefix }}_name" value="{{ p.name|default:'' }}" placeholder="اللقب ثم الاسم">
+    </div>
+    <div data-person><label>اسم الأب</label><input type="text" name="{{ prefix }}_father" value="{{ p.father|default:'' }}"></div>
+    <div data-person><label>الجنس</label>
+      <select name="{{ prefix }}_gender"><option value="m" {% if p.gender != 'f' %}selected{% endif %}>ذكر</option><option value="f" {% if p.gender == 'f' %}selected{% endif %}>أنثى</option></select>
+    </div>
+    <div data-entity style="display:none"><label>الممثل القانوني</label><input type="text" name="{{ prefix }}_representative" value="{{ p.representative|default:'مديرها' }}" placeholder="مديرها / رئيسها"></div>
+    <div class="full" style="grid-column: span 3"><label>العنوان الكامل</label><input type="text" name="{{ prefix }}_address" value="{{ p.address|default:'' }}" placeholder="بقرية ... بلدية ... ولاية ..."></div>
+    <div><label>الهاتف</label><input type="text" name="{{ prefix }}_phone" value="{{ p.phone|default:'' }}"></div>
+    <div class="more"><label>زوج/زوجة (يظهر «زوجة فلان»)</label><input type="text" name="{{ prefix }}_spouse" value="{{ p.spouse|default:'' }}"></div>
+    <div class="more"><label>اسم الأم ولقبها</label><input type="text" name="{{ prefix }}_mother" value="{{ p.mother|default:'' }}"></div>
+    <div class="more"><label>تاريخ الميلاد</label><input type="text" name="{{ prefix }}_birth_date" value="{{ p.birth_date|default:'' }}" placeholder="12/03/1980"></div>
+    <div class="more"><label>مكان الميلاد</label><input type="text" name="{{ prefix }}_birth_place" value="{{ p.birth_place|default:'' }}"></div>
+    <div class="more"><label>رقم بطاقة التعريف</label><input type="text" name="{{ prefix }}_id_number" value="{{ p.id_number|default:'' }}"></div>
+    <div class="more"><label>صادرة عن / بتاريخ</label><input type="text" name="{{ prefix }}_id_issued" value="{{ p.id_issued|default:'' }}"></div>
+    <div class="full"><button type="button" class="btn btn-sm" data-more>▾ الهوية الكاملة (الأم، الميلاد، بطاقة التعريف)</button></div>
+  </div>
+</div>
