@@ -5,6 +5,8 @@ from pathlib import Path
 import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+# مجلد البيانات (قاعدة البيانات والملفات). يمكن تغييره بالمتغير KATIB_DATA_DIR.
+DATA_DIR = Path(os.environ.get("KATIB_DATA_DIR", BASE_DIR / "data"))
 
 SECRET_KEY = os.environ.get("KATIB_SECRET_KEY", "katib-local-dev-key-change-me")
 DEBUG = os.environ.get("KATIB_DEBUG", "1") == "1"
@@ -53,7 +55,7 @@ WSGI_APPLICATION = "katib.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "data" / "katib.sqlite3",
+        "NAME": DATA_DIR / "katib.sqlite3",
     }
 }
 
@@ -68,7 +70,7 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "data" / "media"
+MEDIA_ROOT = DATA_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
