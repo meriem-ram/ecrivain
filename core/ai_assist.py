@@ -3,6 +3,8 @@
 لا يعمل إلا إذا ضُبط المفتاح KATIB_AI_API_KEY في الإعدادات أو متغيرات البيئة.
 """
 
+from __future__ import annotations
+
 import json
 import re
 

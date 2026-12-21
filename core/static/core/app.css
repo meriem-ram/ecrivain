@@ -60,6 +60,7 @@ input[type=text], input[type=number], input[type=date], select, textarea {
 }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(21,122,105,.15); }
 textarea { min-height: 84px; resize: vertical; }
+input:invalid:not(:placeholder-shown) { border-color: var(--danger); }
 .help { color: var(--muted); font-size: 13px; margin-top: 3px; }
 .check { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px; }
 .check:hover { background: #f7f4ec; }

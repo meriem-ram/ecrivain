@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 from datetime import date
 
@@ -12,7 +14,7 @@ from django.views.decorators.http import require_POST
 from . import ai_assist, doctypes
 from .doctypes.base import blocks_to_dicts, render_blocks
 from .docx.builder import build_docx
-from .forms import CaseForm, ClientForm, OfficeForm
+from .forms import CaseForm, ClientForm, OfficeForm, from_iso
 from .models import Case, Client, Document, Office
 
 # ----------------------------------------------------------------------------
@@ -58,6 +60,15 @@ def client_edit(request, pk):
         messages.success(request, "تم تحديث بيانات الزبون.")
         return redirect("core:client_detail", pk=client.id)
     return render(request, "core/client_form.html", {"form": form, "title": f"تعديل: {client.full_name}", "client": client})
+
+
+@require_POST
+def client_delete(request, pk):
+    client = get_object_or_404(Client, pk=pk)
+    name = client.full_name
+    client.delete()  # تُحذف معه قضاياه ووثائقه
+    messages.info(request, f"حُذف الزبون {name}.")
+    return redirect("core:client_list")
 
 
 def client_detail(request, pk):
@@ -173,7 +184,7 @@ def _parse_parties(post, prefix: str) -> list[dict]:
             "gender": _get(post, f"{prefix}_gender", i) or "m",
             "address": _get(post, f"{prefix}_address", i),
             "phone": _get(post, f"{prefix}_phone", i),
-            "birth_date": _get(post, f"{prefix}_birth_date", i),
+            "birth_date": from_iso(_get(post, f"{prefix}_birth_date", i)),
             "birth_place": _get(post, f"{prefix}_birth_place", i),
             "id_number": _get(post, f"{prefix}_id_number", i),
             "id_issued": _get(post, f"{prefix}_id_issued", i),

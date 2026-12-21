@@ -1,0 +1,5 @@
+{# زر حذف زبون مع طلب التأكيد. المتغيرات: c (الزبون)، label (اختياري) #}
+<form method="post" action="{% url 'core:client_delete' c.id %}" style="display:inline"
+      onsubmit="return confirm('هل تريد حذف الزبون «{{ c.full_name|escapejs }}» نهائيا؟{% with n=c.cases.count %}{% if n %}\nسيتم أيضا حذف قضاياه ({{ n }}) وكل وثائقها.{% endif %}{% endwith %}')">{% csrf_token %}
+  <button class="btn btn-sm btn-danger" title="حذف الزبون" style="display:inline-flex;align-items:center;gap:4px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>{% if label %} {{ label }}{% endif %}</button>
+</form>

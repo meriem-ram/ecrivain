@@ -1,5 +1,20 @@
 /* سلوكيات عامة: صفوف الأطراف، إظهار/إخفاء الحقول الشرطية، تكبير مربعات النص تلقائيا */
 (function () {
+  // ---- تصفية الإدخال: أرقام فقط / حروف عربية وإنجليزية فقط ----
+  var FILTERS = {
+    digits: /[^0-9]/g,
+    letters: /[^A-Za-z\u0621-\u063A\u0641-\u064A\u064B-\u0652\u0670-\u06D3\s]/g
+  };
+  var AR_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g;
+  document.addEventListener('input', function (e) {
+    var el = e.target, re = el.dataset && FILTERS[el.dataset.filter];
+    if (!re) return;
+    var v = el.value;
+    if (el.dataset.filter === 'digits') v = v.replace(AR_DIGITS, function (d) { return String(d.charCodeAt(0) & 15); });
+    v = v.replace(re, '');
+    if (v !== el.value) el.value = v;
+  });
+
   // ---- صفوف الأطراف ----
   function wireRow(row) {
     var radios = row.querySelectorAll('[data-type]');

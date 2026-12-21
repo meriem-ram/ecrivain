@@ -30,7 +30,7 @@
         <td class="muted">{{ c.full_address }}</td>
         <td>{{ c.phone }}</td>
         <td>{{ c.cases.count }}</td>
-        <td><a class="btn btn-sm" href="{% url 'core:case_create' c.id %}">+ قضية</a></td>
+        <td><a class="btn btn-sm" href="{% url 'core:case_create' c.id %}">+ قضية</a> {% include "core/_client_delete.html" %}</td>
       </tr>
     {% endfor %}
     </tbody>

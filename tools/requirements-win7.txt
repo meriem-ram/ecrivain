@@ -1,0 +1,8 @@
+# نسخة Windows 7: آخر إصدار من Python يعمل عليه هو 3.8، وآخر Django يدعم 3.8 هو 4.2.
+# تُستعمل فقط في tools/build_windows7.sh — النسخة العادية تبقى على requirements.txt
+Django>=4.2,<5
+python-docx>=1.1,<1.2
+lxml>=5,<6
+tzdata
+# Django 4.2 يحتاجها على Python 3.8 (تُكتب صراحة لأن pip يقيّم الشرط على Python الجهاز الذي يبني)
+backports.zoneinfo==0.2.1

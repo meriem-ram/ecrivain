@@ -1,5 +1,7 @@
 """سجل أنواع الوثائق."""
 
+from __future__ import annotations
+
 from . import complaints, others, petitions
 
 _MODULES = [complaints, petitions, others]

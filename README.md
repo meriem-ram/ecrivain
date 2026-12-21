@@ -12,6 +12,19 @@
 
 لا يحتاج البرنامج إلى إنترنت للعمل (إلا في التثبيت الأول وفي خاصية الذكاء الاصطناعي الاختيارية).
 
+## نسخة Windows 7
+
+Windows 7 لا يشغّل إلا Python 3.8 فأقدم، لذا لها بناء مستقل يضم Python 3.8.10 (64 و32 بت) وDjango 4.2:
+
+```
+./tools/build_windows7.sh   # ← dist/Katib-win7.zip
+```
+
+- المكتبات في `tools/requirements-win7.txt`؛ النسخة العادية (`build_windows.sh` و`requirements.txt`) لم تتغير.
+- يجب أن يبقى الكود متوافقا مع Python 3.8: ضع `from __future__ import annotations` في أي ملف يستعمل `list[...]` أو `dict[...]` أو `X | None` في التوقيعات، ولا تستعمل ميزات Django 5+.
+- على الجهاز: Chrome 109 أو Firefox ESR 115 (لا Internet Explorer)، ومكتبة Visual C++ 2015-2019 إن طلبها البرنامج.
+- مجلد `data` ينتقل بين النسختين في الاتجاهين.
+
 ## طريقة العمل
 
 ```

@@ -8,6 +8,7 @@
   <div class="spacer"></div>
   <a class="btn" href="{% url 'core:client_edit' client.id %}">تعديل البيانات</a>
   <a class="btn btn-primary" href="{% url 'core:case_create' client.id %}">＋ قضية جديدة</a>
+  {% include "core/_client_delete.html" with c=client label="حذف الزبون" %}
 </div>
 <div class="grid">
   <div class="card">

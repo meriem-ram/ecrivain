@@ -1,6 +1,14 @@
 from django import template
 
+from core.forms import to_iso
+
 register = template.Library()
+
+
+@register.filter
+def iso_date(value):
+    """12/03/1980 -> 1980-03-12 لحقل <input type=date>."""
+    return to_iso(str(value or ""))
 
 
 @register.filter
